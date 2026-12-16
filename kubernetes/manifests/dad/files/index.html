@@ -56,9 +56,18 @@
   // iOS Safari reports standalone through its own flag, not the media query.
   if (navigator.standalone) { btn.hidden = true; return; }
 
+  // Chromium fires this a while after load (manifest check, engagement heuristic).
+  var canPrompt = 'onbeforeinstallprompt' in window;
+  var waiting = false;   // tapped before the prompt arrived; tell them when it does
+
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferred = e;
+    if (waiting) {       // no prompt() here: it needs a fresh tap
+      waiting = false;
+      btn.textContent = '撳呢度安裝';
+      hint.textContent = '得喇，撳上面個掣。';
+    }
   });
   window.addEventListener('appinstalled', function () {
     btn.hidden = true;
@@ -73,12 +82,19 @@
     if (deferred) {            // Android: the real system dialog
       deferred.prompt();
       deferred = null;
+      hint.hidden = true;
+      btn.textContent = '加到主畫面';
       return;
     }
     // No programmatic install here (always the case on iPhone): say where to tap.
-    hint.textContent = ios
-      ? '撳畫面嘅「分享」掣（四方形加向上箭咀），再揀「加至主畫面」。'
-      : '撳瀏覽器右上角嘅「⋮」選單，再揀「加到主畫面」或者「安裝應用程式」。';
+    if (ios) {
+      hint.textContent = '撳畫面嘅「分享」掣（四方形加向上箭咀），再揀「加至主畫面」。';
+    } else if (canPrompt) {
+      waiting = true;
+      hint.textContent = '準備緊，等多陣（大約半分鐘）個掣會變成「撳呢度安裝」。唔想等：撳瀏覽器右上角嘅「⋮」選單，再揀「加到主畫面」或者「安裝應用程式」。';
+    } else {
+      hint.textContent = '撳瀏覽器右上角嘅「⋮」選單，再揀「加到主畫面」或者「安裝應用程式」。';
+    }
     hint.hidden = false;
   });
 })();
