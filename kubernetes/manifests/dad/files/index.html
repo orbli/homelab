@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>老豆的App</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="老豆的App">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#faf7f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1917" media="(prefers-color-scheme: dark)">
+<style>
+  :root { color-scheme: light dark; --bg: #faf7f2; --fg: #2b2622; --muted: #8a8078; --accent: #c2410c; --on-accent: #fff7ed; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1c1917; --fg: #f3eee8; --muted: #a39a90; --accent: #ea580c; }
+  }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: grid; place-items: center;
+    background: var(--bg); color: var(--fg);
+    font-family: "PingFang HK", "Noto Sans HK", "Noto Sans CJK TC", "Microsoft JhengHei", system-ui, sans-serif;
+    text-align: center; padding: 1.5rem; box-sizing: border-box;
+  }
+  h1 { font-size: clamp(2.5rem, 11vw, 5rem); margin: 0 0 .5em; font-weight: 700; letter-spacing: .04em; }
+  .soon { font-size: clamp(1.4rem, 5.5vw, 2.25rem); margin: 0; color: var(--muted); letter-spacing: .3em; text-indent: .3em; }
+  #install {
+    margin-top: 3rem; padding: .9em 1.6em; border: 0; border-radius: 999px;
+    background: var(--accent); color: var(--on-accent);
+    font: inherit; font-size: clamp(1.2rem, 5vw, 1.6rem); font-weight: 700; cursor: pointer;
+  }
+  #hint { margin: 1.5rem auto 0; max-width: 22em; font-size: clamp(1.1rem, 4.5vw, 1.4rem); line-height: 1.7; }
+  /* Opened from the home-screen icon: nothing left to install. */
+  @media (display-mode: standalone) { #install, #hint { display: none; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>老豆的App</h1>
+  <p class="soon">不日更新</p>
+  <button id="install" type="button">加到主畫面</button>
+  <p id="hint" hidden aria-live="polite"></p>
+</main>
+<script>
+(function () {
+  var btn = document.getElementById('install');
+  var hint = document.getElementById('hint');
+  var deferred = null;   // Android/Chromium's saved install prompt, if the browser offers one
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
+
+  // iOS Safari reports standalone through its own flag, not the media query.
+  if (navigator.standalone) { btn.hidden = true; return; }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+  });
+  window.addEventListener('appinstalled', function () {
+    btn.hidden = true;
+    hint.hidden = true;
+  });
+
+  var ua = navigator.userAgent;
+  // iPadOS pretends to be a Mac; the touch-point check tells them apart.
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+
+  btn.addEventListener('click', function () {
+    if (deferred) {            // Android: the real system dialog
+      deferred.prompt();
+      deferred = null;
+      return;
+    }
+    // No programmatic install here (always the case on iPhone): say where to tap.
+    hint.textContent = ios
+      ? '撳畫面嘅「分享」掣（四方形加向上箭咀），再揀「加至主畫面」。'
+      : '撳瀏覽器右上角嘅「⋮」選單，再揀「加到主畫面」或者「安裝應用程式」。';
+    hint.hidden = false;
+  });
+})();
+</script>
+</body>
+</html>

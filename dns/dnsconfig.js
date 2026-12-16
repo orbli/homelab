@@ -53,6 +53,10 @@ D("orbb.li", REG_NONE, DnsProvider(DSP_CLOUDFLARE),
   // ingressClassName cloudflare-tunnel in its kustomize folder, nothing here.
   IGNORE("*-lab", "CNAME"),
   IGNORE("_ctic_managed.*-lab", "TXT"),
+  // dad.orbb.li (老豆的App) is published the same way but is not a *-lab name,
+  // so it needs its own pair. Any further non-lab tunnel hostname needs one too.
+  IGNORE("dad", "CNAME"),
+  IGNORE("_ctic_managed.dad", "TXT"),
 
   // ── Tailscale: domain ownership verification for the orbb.li tailnet ─────
   TXT("_tailscale-challenge", "v2=QP824tjGBRKqHTaCp1dxRNatBJUuncC1AuZJCAj9FTBa"),

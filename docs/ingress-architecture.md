@@ -23,7 +23,8 @@ Traefik  (ingress ns)           ArgoCD app `traefik`. ClusterIP only, 2 replicas
   ├── keycloak-lab.orbb.li  → iam/keycloak-service:http
   ├── registry-lab.orbb.li  → authorship-registry/authorship-registry:80
   ├── remark42-lab.orbb.li  → default/remark42:80
-  └── infra-lab.orbb.li     → infra-status/infra-status:80
+  ├── infra-lab.orbb.li     → infra-status/infra-status:80
+  └── dad.orbb.li           → dad/dad:80   (not a -lab name: explicit IGNOREs in dns/dnsconfig.js)
 ```
 
 ## Why two tiers

@@ -1,0 +1,32 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: dad
+
+resources:
+- namespace.yaml
+- service.yaml
+- deployment.yaml
+- ingress.yaml
+
+# files/ is the whole site (nginx docroot). The generated ConfigMap gets a
+# content-hash suffix, so editing anything rolls the Deployment on the next sync.
+# manifest.json + the icons + sw.js are what make the page installable
+# ("加到主畫面"). The PNGs were rendered once from the glyph 「豆」 (Noto Sans CJK HK
+# Bold, #fff7ed on #c2410c, kept inside the central 80% maskable safe zone).
+configMapGenerator:
+- name: dad-html
+  files:
+  - files/index.html
+  - files/manifest.json
+  - files/sw.js
+  - files/icon-192.png
+  - files/icon-512.png
+  - files/apple-touch-icon.png
+
+# labels (not commonLabels) with includeSelectors:false — the Deployment
+# selector is immutable, so the managed-by label must not be injected into it.
+labels:
+- pairs:
+    app.kubernetes.io/managed-by: argocd
+  includeSelectors: false

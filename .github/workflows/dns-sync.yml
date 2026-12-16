@@ -21,8 +21,8 @@ on:
 #
 # Why preview matters: dns/dnsconfig.js is the FULL zone. Any live
 # record missing from it is DELETED on push. The only records it leaves
-# alone are the IGNORE()d ones: *-lab CNAMEs and their _ctic_managed TXTs,
-# which the cloudflare-tunnel ingress controller owns. Anything created by
+# alone are the IGNORE()d ones: *-lab CNAMEs (plus `dad`) and their
+# _ctic_managed TXTs, which the cloudflare-tunnel ingress controller owns. Anything created by
 # hand in the dashboard must be copied into dnsconfig.js or it goes.
 # Read the PR preview for unexpected DELETEs.
 #

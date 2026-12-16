@@ -1,0 +1,35 @@
+# dad: the landing page for 「老豆的App」 at dad.orbb.li. Today it is one static
+# placeholder page (files/, installable to a phone home screen) served by nginx;
+# the apps behind it come later.
+# Reached publicly only via the cloudflared tunnel → Traefik (see ingress.yaml).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dad
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dad
+  template:
+    metadata:
+      labels:
+        app: dad
+    spec:
+      containers:
+      - name: web
+        image: nginx:1.28-alpine
+        ports:
+        - containerPort: 80
+        readinessProbe:
+          httpGet: {path: /, port: 80}
+          periodSeconds: 10
+        resources:
+          requests: {cpu: 5m, memory: 16Mi}
+          limits: {cpu: 100m, memory: 64Mi}
+        volumeMounts:
+        - {name: html, mountPath: /usr/share/nginx/html, readOnly: true}
+      volumes:
+      - name: html
+        configMap:
+          name: dad-html

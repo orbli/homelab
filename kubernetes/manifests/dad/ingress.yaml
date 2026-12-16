@@ -1,0 +1,20 @@
+# In-cluster route for dad.orbb.li. Traffic arrives from Traefik (the tunnel's only
+# origin; see kubernetes/manifests/cloudflared-namespace/public-hostnames/dad.yaml)
+# and Traefik matches on Host to reach this Service.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dad-traefik
+spec:
+  ingressClassName: traefik
+  rules:
+  - host: dad.orbb.li
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: dad
+            port:
+              number: 80

@@ -11,3 +11,4 @@ resources:
 - public-hostnames/registry-lab.yaml
 - public-hostnames/remark42-lab.yaml
 - public-hostnames/infra-lab.yaml
+- public-hostnames/dad.yaml

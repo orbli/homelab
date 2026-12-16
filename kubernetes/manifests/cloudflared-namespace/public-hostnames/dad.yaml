@@ -1,0 +1,23 @@
+# Public hostname dad.orbb.li. The cloudflare-tunnel ingress controller turns
+# this into a tunnel rule + a proxied CNAME in orbb.li. Unlike the <app>-lab hosts
+# this name is not covered by DNSControl's *-lab IGNOREs, so dns/dnsconfig.js
+# carries explicit IGNOREs for `dad` and `_ctic_managed.dad`. Origin is always
+# Traefik; the app's own `ingressClassName: traefik` Ingress
+# (kubernetes/manifests/dad/ingress.yaml) does the real routing.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dad
+spec:
+  ingressClassName: cloudflare-tunnel
+  rules:
+  - host: dad.orbb.li
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: traefik
+            port:
+              number: 80
