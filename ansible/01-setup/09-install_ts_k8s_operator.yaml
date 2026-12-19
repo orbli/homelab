@@ -19,7 +19,11 @@
         # pod the operator manages (image: tailscale/tailscale:<same>).
         # Bump in lockstep with the gitops-pusher pin in
         # .github/workflows/tailscale-acl-sync.yml when feasible.
-        chart_version: "1.98.3"
+        # Upgrading across more than four minor versions: go in hops (the
+        # operator only supports proxies up to four minors behind it), e.g.
+        # 1.98.3 -> 1.102.4 -> 1.104.4 on 2026-11-06, letting the proxies
+        # roll between hops. Use `helm upgrade --reset-then-reuse-values`.
+        chart_version: "1.104.4"
         release_namespace: networking
         create_namespace: true
         wait: true
