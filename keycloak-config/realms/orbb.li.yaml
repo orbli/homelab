@@ -207,7 +207,7 @@ clients:
       - 'http://localhost:14180/*'
       - 'http://192.168.88.254:14180/*'                          # LAN IP (this NAS)
       - 'http://100.119.56.40:14180/*'                           # Tailscale IP (this NAS)
-      - 'http://company-hk3-nas:14180/*'                         # Tailscale MagicDNS short name
+      - 'http://home-hk1-nas:14180/*'                            # Tailscale MagicDNS short name
     webOrigins:
       - '+'   # Reflect each redirect URI's origin
     defaultClientScopes:

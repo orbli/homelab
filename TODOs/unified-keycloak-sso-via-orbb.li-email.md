@@ -227,8 +227,8 @@ to recognize `*@orbb.li` users as "go through my Keycloak."
    redirected to your Keycloak → Google IdP → back to Tailscale,
    signed in, joined your tailnet, automatically in mgroup.
 
-4. Friend visits company-hk3-nas:14180:
-   - Tailscale ACL: autogroup:member → company-hk3-nas:14180 ✓
+4. Friend visits home-hk1-nas:14180:
+   - Tailscale ACL: autogroup:member → home-hk1-nas:14180 ✓
    - oauth2-proxy: redirects to Keycloak (same realm friend just
      logged into) → SSO recognizes existing session → no second
      login prompt → checks mgroup membership → ✓

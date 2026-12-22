@@ -1,6 +1,6 @@
 # k8s-sc.yaml — cluster default StorageClass (nfs.csi.k8s.io)
 #
-# Backend: QNAP NAS `company-hk3-nas` (192.168.88.81), shared folder `k8s`
+# Backend: QNAP NAS `home-hk1-nas` (192.168.88.81), shared folder `k8s`
 # on the SSD pool, PVs provisioned under its `pv/` subdirectory.
 #
 # NFSv4 path gotcha: QTS presents an fsid=0 pseudo-root, so the export is
