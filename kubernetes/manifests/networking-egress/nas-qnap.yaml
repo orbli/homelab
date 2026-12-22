@@ -1,4 +1,4 @@
-# Egress to the QNAP NAS (company-hk3-nas). The infra-status collector SSHes
+# Egress to the QNAP NAS (home-hk1-nas). The infra-status collector SSHes
 # here for the QNAP tile (the NAS has no HTTP stats surface).
 apiVersion: v1
 kind: Service
