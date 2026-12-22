@@ -208,7 +208,6 @@ clients:
       - 'http://192.168.88.254:14180/*'                          # LAN IP (this NAS)
       - 'http://100.119.56.40:14180/*'                           # Tailscale IP (this NAS)
       - 'http://home-hk1-nas:14180/*'                            # Tailscale MagicDNS short name
-      - 'http://company-hk3-nas:14180/*'                         # old MagicDNS name; delete once the device is renamed
     webOrigins:
       - '+'   # Reflect each redirect URI's origin
     defaultClientScopes:
