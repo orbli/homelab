@@ -69,6 +69,7 @@ READ_ONLY_REQUESTS = (
     functions.help.GetConfigRequest,
     functions.updates.GetStateRequest,
     functions.updates.GetDifferenceRequest,  # Telethon issues it once on connect
+    functions.updates.GetChannelDifferenceRequest,  # ...and this from its update loop
     functions.users.GetUsersRequest,
     functions.users.GetFullUserRequest,
     functions.contacts.ResolveUsernameRequest,
@@ -232,17 +233,22 @@ def _when(value: str | None) -> dt.datetime | None:
 async def _collect(client, entity, *, limit, since=None, until=None, with_chat=False, **kwargs) -> list[dict]:
     """Newest-first messages from `entity` (None = all chats), stopping at `since`."""
     out: list[dict] = []
+    seen = blocked = 0
     try:
         async for m in client.iter_messages(entity, limit=None, offset_date=until, **kwargs):
+            seen += 1
             if since and m.date < since:
                 break
             if _is_blocked_message(m):
+                blocked += 1
                 continue
             out.append(_message(m, with_chat))
             if len(out) >= limit:
                 break
     except FloodWaitError as e:
         raise ToolError(f"Telegram rate limit hit; retry in {e.seconds}s") from e
+    if blocked or not out:
+        log.info("collect: returned %d of %d messages seen (%d from a blocked peer)", len(out), seen, blocked)
     return out
 
 
