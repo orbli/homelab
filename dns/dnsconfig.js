@@ -57,8 +57,6 @@ D("orbb.li", REG_NONE, DnsProvider(DSP_CLOUDFLARE),
   // so it needs its own pair. Any further non-lab tunnel hostname needs one too.
   IGNORE("dad", "CNAME"),
   IGNORE("_ctic_managed.dad", "TXT"),
-  IGNORE("telegram-lexidus", "CNAME"),
-  IGNORE("_ctic_managed.telegram-lexidus", "TXT"),
 
   // ── Tailscale: domain ownership verification for the orbb.li tailnet ─────
   TXT("_tailscale-challenge", "v2=QP824tjGBRKqHTaCp1dxRNatBJUuncC1AuZJCAj9FTBa"),
