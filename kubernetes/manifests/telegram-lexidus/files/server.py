@@ -68,6 +68,7 @@ MAX_MESSAGES = 200
 READ_ONLY_REQUESTS = (
     functions.help.GetConfigRequest,
     functions.updates.GetStateRequest,
+    functions.updates.GetDifferenceRequest,  # Telethon issues it once on connect
     functions.users.GetUsersRequest,
     functions.users.GetFullUserRequest,
     functions.contacts.ResolveUsernameRequest,
@@ -115,6 +116,7 @@ async def tg() -> ReadOnlyClient:
         # A bad session must not be retried on every readiness probe.
         if time.monotonic() - _last_failure < CONNECT_RETRY_SECONDS and _last_failure:
             raise RuntimeError("Telegram session unavailable (see pod log); retrying shortly")
+        client = None
         try:
             client = ReadOnlyClient(
                 StringSession(os.environ["SESSION"]),
@@ -133,6 +135,8 @@ async def tg() -> ReadOnlyClient:
         except Exception:
             _last_failure = time.monotonic()
             log.exception("Telegram connect failed")
+            if client is not None:
+                await client.disconnect()
             raise
         log.info("connected to Telegram as @%s", me.username)
         _client = client
