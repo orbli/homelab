@@ -26,6 +26,8 @@ enabled: true
 # ---------------------------------------------------------------------------
 groups:
   - name: mgroup
+  # Gate for the telegram-lexidus MCP server: it rejects tokens without this group.
+  - name: telegram-lexidus
 
 # ---------------------------------------------------------------------------
 # Users: pre-created so they exist before Google IdP federates them in.
@@ -50,6 +52,7 @@ users:
     emailVerified: true
     groups:
       - mgroup
+      - telegram-lexidus
     # Grafana access: realm 'admin' -> GrafanaAdmin, client role -> org Admin
     # (grafana.ini role_attribute_path reads realm_roles / resource_access.grafana.roles,
     # emitted by the 'realm-roles' / 'client-roles' protocol mappers on the grafana client).
@@ -118,6 +121,24 @@ clientScopes:
         consentRequired: false
         config:
           included.client.audience: filebrowser-gate
+          id.token.claim: 'false'
+          access.token.claim: 'true'
+
+  # Audience mapper for the telegram-lexidus MCP server, which only accepts
+  # access tokens whose aud contains 'telegram-lexidus'.
+  - name: telegram-lexidus-extras
+    description: 'Audience mapper for the telegram-lexidus MCP server'
+    protocol: openid-connect
+    attributes:
+      include.in.token.scope: 'true'
+      display.on.consent.screen: 'false'
+    protocolMappers:
+      - name: audience-telegram-lexidus
+        protocol: openid-connect
+        protocolMapper: oidc-audience-mapper
+        consentRequired: false
+        config:
+          included.client.audience: telegram-lexidus
           id.token.claim: 'false'
           access.token.claim: 'true'
 
@@ -227,3 +248,33 @@ clients:
     optionalClientScopes:
       - address
       - phone
+
+  # claude.ai custom connector for the telegram-lexidus MCP server
+  # (kubernetes/manifests/telegram-lexidus). Public client: there is no secret,
+  # the flow is authorization code + PKCE, and the redirect URIs are pinned to
+  # Claude's callback. Signing in is not enough to use the server: it also
+  # requires the 'telegram-lexidus' group.
+  - clientId: telegram-lexidus
+    name: Telegram (lexidus) MCP
+    description: 'claude.ai connector for telegram-lexidus.orbb.li'
+    enabled: true
+    protocol: openid-connect
+    publicClient: true
+    standardFlowEnabled: true
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    implicitFlowEnabled: false
+    redirectUris:
+      - https://claude.ai/api/mcp/auth_callback
+      - https://claude.com/api/mcp/auth_callback
+    attributes:
+      pkce.code.challenge.method: S256
+    defaultClientScopes:
+      - profile
+      - email
+      - groups
+      - telegram-lexidus-extras
+    optionalClientScopes:
+      # Requested by Claude (advertised by the server) so the refresh token
+      # outlives the 30-minute SSO session; needed for unattended daily runs.
+      - offline_access
